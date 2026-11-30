@@ -35,26 +35,30 @@ services:
       # capabilities/env/compute. The fallback, for a run that leaves it unset, is
       # a HostRegexp: Traefik requests no certificate for it, so a target
       # without hosts logs no ACME errors.
-      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}.rule=${SITE_HOST_RULE:-HostRegexp(`^app\.localhost$`)}
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}_web.rule=${SITE_HOST_RULE:-HostRegexp(`^app\.localhost$`)}
       # The certificate resolver: the server's default (the proxy's own
       # PROXY_CERTRESOLVER, le-http01 unless set), or the target's
       # PROXY_CERTRESOLVER (le-http01, le-dns01-selfhosted or
       # le-dns01-cloudflare). Unset, there is no label at all (compose
       # leaves an empty one): an empty resolver gets no certificate.
-      - ${PROXY_CERTRESOLVER:+traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}.tls.certresolver=$PROXY_CERTRESOLVER}
+      - ${PROXY_CERTRESOLVER:+traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}_web.tls.certresolver=$PROXY_CERTRESOLVER}
       # The entrypoints, only when the target names them: tunnel for a site
       # behind a Cloudflare Tunnel on a server with direct sites too (then
       # with PROXY_CERTRESOLVER unset: a router with a resolver never matches
       # the tunnel's plain HTTP). Unset, no label: the server's default ones.
-      - ${PROXY_ENTRYPOINTS:+traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}.entrypoints=$PROXY_ENTRYPOINTS}
+      - ${PROXY_ENTRYPOINTS:+traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}_web.entrypoints=$PROXY_ENTRYPOINTS}
       # hold@file: the server's Traefik (devopsy-template-traefik) holds
       # visitors through a stop of this container and sends them on once
       # it answers, instead of its 502 or 404; drop it to opt out. Then
       # HTTP basic auth while SITE_BASIC_AUTH (user:password) is set,
       # hashed by capabilities/env/compute. Unset, both are empty: no
       # such middleware, and Traefik skips one without users.
-      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}.middlewares=hold@file${SITE_MIDDLEWARES:+,$SITE_MIDDLEWARES}
-      - traefik.http.middlewares.${COMPOSE_PROJECT_NAME:-app}-auth.basicauth.users=${SITE_BASIC_AUTH_USERS:-}
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME:-app}_web.middlewares=hold@file${SITE_MIDDLEWARES:+,$SITE_MIDDLEWARES}
+      - traefik.http.middlewares.${COMPOSE_PROJECT_NAME:-app}_auth.basicauth.users=${SITE_BASIC_AUTH_USERS:-}
+      # The service by name, never the one Traefik would make up
+      # (<service>-<project>): a name of this project's with `_` can meet
+      # no name Traefik makes up for another project's container.
+      - traefik.http.services.${COMPOSE_PROJECT_NAME:-app}_web.loadbalancer.server.port=80
     networks: [private, proxy]
 
 networks:

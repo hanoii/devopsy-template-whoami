@@ -31,7 +31,7 @@ if [ -n "${SITE_BASIC_AUTH:-}" ]; then
   salt=$(printf '%s:%s' "$name" "$SITE_BASIC_AUTH" | openssl sha256 -r | cut -c1-8)
   hash=$(printf '%s\n' "${SITE_BASIC_AUTH#*:}" | openssl passwd -apr1 -salt "$salt" -stdin)
   echo "SITE_BASIC_AUTH_USERS='${SITE_BASIC_AUTH%%:*}:$hash'"
-  echo "SITE_MIDDLEWARES='$name-auth'"
+  echo "SITE_MIDDLEWARES='${name}_auth'"
 fi
 wildcard=
 if [ -n "${PROXY_BASE_DOMAIN:-}" ]; then
